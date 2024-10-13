@@ -53,6 +53,21 @@ Unless you've disabled the `ui` feature or are running with `-nographic`, you'll
 
 Linux uses the _last_ `console=` argument as the interactive one, so you can do something like `-append 'console=hvc0 console=tty0'` (or the equivalent in GRUB) to see boot messages on stdout but primarily use the graphical console.
 
+Booting NixOS from a local directory
+---
+
+If you have a case-sensitive directory (you can make a new case-sensitive filesystem from Disk utility), you can install NixOS into this directory and use it as the VM's root filesystem.
+
+These instructions follow the manual installation instructions from [the NixOS manual](https://nixos.org/manual/nixos/stable/). As described, download a copy of the live CD. These instructions were last tested with NixOS 24.05. Then boot from it with e.g.
+
+```sh
+./smolvm -cd nixos-minimal-24.05.iso -share /Volumes/src src
+```
+
+Skip the partitioning steps and mount the share at `/mnt` as described above. Use `nixos-generate-config --root /mnt` to have the installer generate a basic configuration, then replace `/mnt/etc/nixos/configuration.nix` with the `configuration.nix` file in this repo. Then run `nixos-install`. When it's done, power off the current system.
+
+You can then boot Nix by running `./boot-nix /Volumes/src`. This will look inside the `nix` directory for the system profile and find the kernel and initramfs. You can pass additional arguments like `-nographic` to `./boot-nix`.
+
 See also
 ---
 

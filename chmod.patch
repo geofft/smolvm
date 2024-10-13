@@ -1,0 +1,13 @@
+diff --git a/src/libstore/unix/build/local-derivation-goal.cc b/src/libstore/unix/build/local-derivation-goal.cc
+index 08b973cd1..ba2bf403a 100644
+--- a/src/libstore/build/local-derivation-goal.cc
++++ b/src/libstore/build/local-derivation-goal.cc
+@@ -1952,7 +1952,7 @@ void LocalDerivationGoal::runChild()
+             if (chdir(chrootRootDir.c_str()) == -1)
+                 throw SysError("cannot change directory to '%1%'", chrootRootDir);
+ 
+-            if (mkdir("real-root", 0) == -1)
++            if (mkdir("real-root", 0500) == -1)
+                 throw SysError("cannot create real-root directory");
+ 
+             if (pivot_root(".", "real-root") == -1)
