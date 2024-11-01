@@ -104,7 +104,10 @@ let delegate = Delegate()
 vm.delegate = delegate
 
 vm.start { (result) in
-  print(result)
+  if case .failure(let reason) = result {
+    print(reason)
+    exit(1)
+  }
   cleanupEFIVars(configuration)
   startConsole(vm)
 }
