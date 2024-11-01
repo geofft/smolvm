@@ -1,6 +1,18 @@
 // SPDX-License-Identifier: 0BSD
 import Virtualization
 
+#if !cd
+  func cleanupEFIVars(_ configuration: VZVirtualMachineConfiguration) {}
+#endif
+
+#if ui
+  var graphics = true
+#else
+  var graphics = false
+  func configureUI(_ configuration: VZVirtualMachineConfiguration) {}
+  func showUI(_ vm: VZVirtualMachine) {fatalError("unreachable")}
+#endif
+
 let configuration = VZVirtualMachineConfiguration()
 
 // The default memory size is 4 MB! If booting from a kernel, make sure
@@ -25,12 +37,6 @@ configuration.networkDevices = [net]
 let rosetta = VZVirtioFileSystemDeviceConfiguration(tag: "rosetta")
 rosetta.share = try! VZLinuxRosettaDirectoryShare()
 configuration.directorySharingDevices = [rosetta]
-
-#if ui
-  var graphics = true
-#else
-  var graphics = false
-#endif
 
 var i = 1
 while i < CommandLine.arguments.count {
@@ -68,11 +74,9 @@ while i < CommandLine.arguments.count {
   }
 }
 
-#if ui
-  if graphics {
-    configureUI(configuration)
-  }
-#endif
+if graphics {
+  configureUI(configuration)
+}
 
 try! configuration.validate()
 
@@ -94,15 +98,11 @@ vm.delegate = delegate
 
 vm.start { (result) in
   print(result)
-  #if cd
-    cleanupEFIVars(configuration)
-  #endif
+  cleanupEFIVars(configuration)
 }
 
 if graphics {
-  #if ui
-    showUI(vm)
-  #endif
+  showUI(vm)
 } else {
   RunLoop.main.run()
 }
