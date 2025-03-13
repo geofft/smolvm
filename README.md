@@ -3,9 +3,9 @@ A smol VMM in Swift using Virtualization.framework
 
 macOS's [Virtualization.framework](https://developer.apple.com/documentation/virtualization) is a high-level framework for building virtual machines, with device emulation, graphics, etc. built in (as opposed to the lower-level [Hypervisor.framework](https://developer.apple.com/documentation/hypervisor), which is analogous to `/dev/kvm` on Linux).
 
-This repo is a small (< 300 lines of code) client application that can productively run Linux virtual machines. Part of the intent is that it's small enough that you don't have to trust me; you can just read all of the code. To this end, it builds with a short Makefile instead of an Xcode project. To compile, run `make`. There are two optional features so that you can read _even fewer_ lines of code: CD boot (which requires EFI) and a GUI. If you want to compile these out, use `make features=` instead of `make`.
+This repo is a small (< 300 lines of code) client application that can productively run Linux virtual machines. Part of the intent is that it's small enough that you don't have to trust me; you can just read all of the code. To this end, it builds with a short Makefile instead of an Xcode project. To compile, run `make`. There are two optional features so that you can read _even fewer_ lines of code: disk boot (which requires EFI) and a GUI. If you want to compile these out, use `make features=` instead of `make`.
 
-The CLI is intended to feel vaguely familiar to a qemu user, though also some configuration might be easiest by editing the source. This VMM does not support persistent hard disks (though it would be easy to add); it is designed for stateless VMs that store any files on the host in a shared directory.
+The CLI is intended to feel vaguely familiar to a qemu user, though also some configuration might be easiest by editing the source. It is well-suited for stateless VMs that store any files on the host in a shared directory, but it can also be used with a disk image.
 
 Booting a kernel
 ---
@@ -19,6 +19,15 @@ You will need an _uncompressed_ kernel; Virtualization.framework does not know h
 The kernel also cannot be an EFI stub or [UKI](https://uapi-group.org/specifications/specs/unified_kernel_image/). In the Linux kernel repo is a mildly hacky shell script [scripts/extract-vmlinux](https://github.com/torvalds/linux/blob/v6.11/scripts/extract-vmlinux) that can deal with both finding a kernel inside an EFI binary and uncompressing it.
 
 Virtualization.framework supports only virtio devices, so you need `virtio-pci` to be available either as a module or compiled in, or you won't be able to interact with the VM at all. (Note this also means it usually takes several seconds to see anything from the VM, either on the display or on the serial port.)
+
+Booting a disk image
+---
+
+```
+./smolvm -hda disk.img
+```
+
+Disks must be in raw format. If you need to create a disk, try `truncate -s 20G disk.img`, which will create a lazy-allocated file with a size of 20G but no initial disk usage, which you can confirm with `du -h disk.img`. If you have an image in another format, you will need an outside tool like `qemu-img` to convert it.
 
 Booting a live CD
 ---

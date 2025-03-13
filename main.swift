@@ -50,7 +50,10 @@ while i < CommandLine.arguments.count {
   switch CommandLine.arguments[i] {
   #if cd
     case "-cd":
-      configureCD(configuration, CommandLine.arguments[i + 1])
+      configureDisk(configuration, CommandLine.arguments[i + 1], readOnly: true)
+      i += 2
+    case "-hda", "-hdb":
+      configureDisk(configuration, CommandLine.arguments[i + 1], readOnly: false)
       i += 2
   #endif
   case "-kernel":

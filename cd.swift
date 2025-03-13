@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: 0BSD
 import Virtualization
 
-func configureCD(_ configuration: VZVirtualMachineConfiguration, _ isoPath: String) {
-  // Booting from CD requires doing EFI boot, which requires a place
+func configureEFI(_ configuration: VZVirtualMachineConfiguration) {
+  if configuration.bootLoader != nil {return}
+  // Booting from disk requires doing EFI boot, which requires a place
   // to store EFI variables. To support multiple simultaneous runs,
   // use C mkdtemp() to get a unique temporary filename.
   var varstoreTemplate = (NSTemporaryDirectory() + "/smolvm-efivars.XXXXXX").utf8CString
@@ -14,12 +15,16 @@ func configureCD(_ configuration: VZVirtualMachineConfiguration, _ isoPath: Stri
   let bootloader = VZEFIBootLoader()
   bootloader.variableStore = try! VZEFIVariableStore(creatingVariableStoreAt: varstoreURL)
   configuration.bootLoader = bootloader
+  configuration.storageDevices = []
+}
 
+func configureDisk(_ configuration: VZVirtualMachineConfiguration, _ isoPath: String, readOnly: Bool) {
+  configureEFI(configuration)
   let disk = try! VZDiskImageStorageDeviceAttachment(
     url: URL(filePath: isoPath),
-    readOnly: true
+    readOnly: readOnly
   )
-  configuration.storageDevices = [VZUSBMassStorageDeviceConfiguration(attachment: disk)]
+  configuration.storageDevices.append(VZUSBMassStorageDeviceConfiguration(attachment: disk))
 }
 
 func cleanupEFIVars(_ configuration: VZVirtualMachineConfiguration) {
