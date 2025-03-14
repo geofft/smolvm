@@ -25,6 +25,15 @@ let configuration = VZVirtualMachineConfiguration()
 // or the VM will fail to even initialize.
 configuration.memorySize = 8 * 1024 * 1024 * 1024
 
+// Get the number of performance cores only, if we can.
+var performanceCores: Int32 = 0
+var sysctlSize = MemoryLayout.size(ofValue: performanceCores)
+if sysctlbyname("hw.perflevel0.physicalcpu", &performanceCores, &sysctlSize, nil, 0) == 0 {
+  configuration.cpuCount = Int(performanceCores)
+} else {
+  configuration.cpuCount = ProcessInfo.processInfo.processorCount
+}
+
 // Virtualization.framework supports both "console attachments" and
 // "serial attachments," but as far as I can tell, they both show up in
 // the guest as virtio console devices (PCI 1af4:1043) and they seem to
