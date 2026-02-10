@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: 0BSD
 import Virtualization
 
+#if !console
+  func configureConsole() -> FileHandle? {nil}
+  func startConsole(_ vm: VZVirtualMachine) {}
+#endif
+
 #if !cd
   func cleanupEFIVars(_ configuration: VZVirtualMachineConfiguration) {}
 #endif
@@ -25,8 +30,10 @@ configuration.memorySize = 8 * 1024 * 1024 * 1024
 // the guest as virtio console devices (PCI 1af4:1043) and they seem to
 // work the same.
 let serialconfig = VZVirtioConsoleDeviceSerialPortConfiguration()
-serialconfig.attachment = try! VZFileSerialPortAttachment(
-  url: URL(filePath: "/dev/stdout"), append: true)
+serialconfig.attachment = VZFileHandleSerialPortAttachment(
+    fileHandleForReading: configureConsole(),
+    fileHandleForWriting: FileHandle.standardOutput
+)
 configuration.serialPorts = [serialconfig]
 
 let net = VZVirtioNetworkDeviceConfiguration()
@@ -99,6 +106,7 @@ vm.delegate = delegate
 vm.start { (result) in
   print(result)
   cleanupEFIVars(configuration)
+  startConsole(vm)
 }
 
 if graphics {

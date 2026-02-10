@@ -3,7 +3,7 @@ A smol VMM in Swift using Virtualization.framework
 
 macOS's [Virtualization.framework](https://developer.apple.com/documentation/virtualization) is a high-level framework for building virtual machines, with device emulation, graphics, etc. built in (as opposed to the lower-level [Hypervisor.framework](https://developer.apple.com/documentation/hypervisor), which is analogous to `/dev/kvm` on Linux).
 
-This repo is a small (< 200 lines of code) client application that can productively run Linux virtual machines. Part of the intent is that it's small enough that you don't have to trust me; you can just read all of the code. To this end, it builds with a short Makefile instead of an Xcode project. To compile, run `make`. There are two optional features so that you can read _even fewer_ lines of code: CD boot (which requires EFI) and a GUI. If you want to compile these out, use `make features=` instead of `make`.
+This repo is a small (< 300 lines of code) client application that can productively run Linux virtual machines. Part of the intent is that it's small enough that you don't have to trust me; you can just read all of the code. To this end, it builds with a short Makefile instead of an Xcode project. To compile, run `make`. There are two optional features so that you can read _even fewer_ lines of code: CD boot (which requires EFI) and a GUI. If you want to compile these out, use `make features=` instead of `make`.
 
 The CLI is intended to feel vaguely familiar to a qemu user, though also some configuration might be easiest by editing the source. This VMM does not support persistent hard disks (though it would be easy to add); it is designed for stateless VMs that store any files on the host in a shared directory.
 
@@ -47,9 +47,14 @@ Note that for any serious coding work you probably want to make a case-sensitive
 UI
 ---
 
-You get _read-only_ output from the serial console (`hvc0`) on standard output. I have not yet made this read-write.
+Serial (hvc0) output goes to standard output. If you've disabled the `console` feature, there is no input. Otherwise, input works vaguely like [qemu's multiplexec console](https://www.qemu.org/docs/master/system/mux-chardev.html): Ctrl-A is the escape character (hard-coded) and implements the following sequences:
 
-Unless you've disabled the `ui` feature or are running with `-nographic`, you'll get a window to interact with your VM. It defaults to 800x600 but it is resizable and will pass resize events onto the guest. (Note that the Linux console doesn't support being resized, but if you resize the window before the kernel boots, it will initialize with the right size.) Pressing the power button does a graceful shutdown; use Ctrl-C to force kill the VM.
+* Ctrl-A H does a graceful shutdown.
+* Ctrl-A X does an immediate power off.
+* Ctrl-A Ctrl-A sends a single Ctrl-A to the VM.
+* Any other sequence gets passed to the VM unmodified.
+
+Unless you've disabled the `ui` feature or are running with `-nographic`, you'll also get a window to interact with your VM. It defaults to 800x600 but it is resizable and will pass resize events onto the guest. (Note that the Linux console doesn't support being resized, but if you resize the window before the kernel boots, it will initialize with the right size. Wayland seems to do great with being resized while running.) Pressing the power button does a graceful shutdown; use Ctrl-A X (or regular Ctrl-C if you've disabled the `console` feature) to force kill the VM.
 
 Linux uses the _last_ `console=` argument as the interactive one, so you can do something like `-append 'console=hvc0 console=tty0'` (or the equivalent in GRUB) to see boot messages on stdout but primarily use the graphical console.
 

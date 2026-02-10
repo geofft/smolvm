@@ -1,4 +1,4 @@
-features ?= ui cd
+features ?= ui cd console
 
 features_filenames := $(foreach feature,${features},${feature}.swift)
 features_defines := $(foreach feature,${features},-D${feature})
